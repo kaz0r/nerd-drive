@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Bucket {
+  id              String       @id @default(uuid())
+  name            String
+  bucketName      String       @map("bucket_name")
+  region          String       @default("us-east-1")
+  endpoint        String?
+  accessKeyId     String       @map("access_key_id")
+  secretAccessKey String       @map("secret_access_key")
+  forcePathStyle  Boolean      @default(false) @map("force_path_style")
+  isDefault       Boolean      @default(false) @map("is_default")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  bookmarks       Bookmark[]
+  recentFiles     RecentFile[]
+
+  @@map("buckets")
+}
+
+model Bookmark {
+  id          String   @id @default(uuid())
+  bucketId    String   @map("bucket_id")
+  bucket      Bucket   @relation(fields: [bucketId], references: [id], onDelete: Cascade)
+  objectKey   String   @map("object_key")
+  displayName String   @map("display_name")
+  isFolder    Boolean  @default(false) @map("is_folder")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("bookmarks")
+}
+
+model RecentFile {
+  id          String   @id @default(uuid())
+  bucketId    String   @map("bucket_id")
+  bucket      Bucket   @relation(fields: [bucketId], references: [id], onDelete: Cascade)
+  objectKey   String   @map("object_key")
+  displayName String   @map("display_name")
+  contentType String?  @map("content_type")
+  size        Int?
+  accessedAt  DateTime @default(now()) @map("accessed_at")
+
+  @@map("recent_files")
+}

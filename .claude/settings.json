@@ -1,0 +1,169 @@
+{
+  "name": "shadcn-ui-config",
+  "version": "1.0.0",
+  "description": "Comprehensive Claude Code configuration for shadcn/ui development",
+  "permissions": {
+    "allow": [
+      "Read(**/*)",
+      "Write(components/**/*)",
+      "Write(app/**/*)",
+      "Write(src/**/*)",
+      "Write(lib/**/*)",
+      "Write(styles/**/*)",
+      "Edit(**/*)",
+      "MultiEdit(**/*)",
+      "Grep(**/*)",
+      "Glob(**/*)",
+      "LS(**/*)",
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "Bash(npm ci)",
+      "Bash(npx shadcn@latest:*)",
+      "Bash(npx shadcn-ui@latest:*)",
+      "Bash(pnpm:*)",
+      "Bash(yarn:*)",
+      "Bash(bun:*)",
+      "Bash(git:*)",
+      "Bash(npx prettier:*)",
+      "Bash(npx eslint:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx vitest:*)",
+      "Bash(npx jest:*)",
+      "Bash(npx playwright:*)",
+      "Bash(node:*)",
+      "Bash(tsx:*)",
+      "TodoWrite(*)"
+    ],
+    "deny": [
+      "Read(node_modules/**)",
+      "Write(node_modules/**)",
+      "Edit(node_modules/**)",
+      "Read(**/*.env*)",
+      "Write(**/*.env*)",
+      "Bash(rm -rf:*)",
+      "Bash(sudo:*)",
+      "Bash(npm publish)",
+      "Bash(yarn publish)",
+      "Bash(pnpm publish)"
+    ]
+  },
+  "env": {
+    "SHADCN_STYLE": "new-york",
+    "SHADCN_RSC": "true",
+    "SHADCN_TSX": "true",
+    "SHADCN_CSS_VARIABLES": "true",
+    "SHADCN_TAILWIND_CONFIG": "tailwind.config.js",
+    "SHADCN_COMPONENTS_PATH": "@/components",
+    "SHADCN_UTILS_PATH": "@/lib/utils",
+    "SHADCN_BASE_COLOR": "zinc",
+    "SHADCN_ICON_LIBRARY": "lucide"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/validate-components.sh",
+            "description": "Validate component structure before changes"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/format-tailwind.sh",
+            "description": "Format and sort Tailwind classes"
+          },
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/check-accessibility.sh",
+            "description": "Check accessibility compliance"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/optimize-imports.sh",
+            "description": "Optimize and clean up imports"
+          }
+        ]
+      }
+    ]
+  },
+  "codeRules": {
+    "typescript": {
+      "enabled": true,
+      "strict": true,
+      "noImplicitAny": true,
+      "strictNullChecks": true
+    },
+    "react": {
+      "version": "18",
+      "preferFunctionalComponents": true,
+      "useTypeScript": true,
+      "enforceHooks": true
+    },
+    "tailwind": {
+      "sortClasses": true,
+      "mergeClasses": true,
+      "preferShorthand": true,
+      "useCssVariables": true
+    },
+    "accessibility": {
+      "enforceAria": true,
+      "requireAltText": true,
+      "checkKeyboardNav": true,
+      "validateColorContrast": true
+    }
+  },
+  "componentPatterns": {
+    "useForwardRef": true,
+    "useDisplayName": true,
+    "useAsChild": true,
+    "useCVA": true,
+    "exportPattern": "named",
+    "fileNaming": "kebab-case",
+    "componentNaming": "PascalCase"
+  },
+  "importOrder": [
+    "react",
+    "next",
+    "@radix-ui",
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge",
+    "lucide-react",
+    "@/lib",
+    "@/components/ui",
+    "@/components",
+    ".",
+    ".."
+  ],
+  "testingFramework": {
+    "unit": "vitest",
+    "component": "@testing-library/react",
+    "e2e": "playwright",
+    "coverage": {
+      "statements": 80,
+      "branches": 75,
+      "functions": 80,
+      "lines": 80
+    }
+  },
+  "buildTools": {
+    "bundler": "auto-detect",
+    "packageManager": "auto-detect",
+    "formatter": "prettier",
+    "linter": "eslint"
+  }
+}
